@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Comercial Camejo</title>
+<style>
+:root{
+  --border-tertiary:#E5E2D9; --border-secondary:#D3D1C7; --border-info:#185FA5;
+  --bg-primary:#FFFFFF; --bg-secondary:#F4F2EC; --bg-info:#EAF1FA;
+  --text-primary:#1F1D18; --text-secondary:#6B6757; --text-info:#185FA5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:19px;background:var(--bg-primary);color:var(--text-primary);line-height:1.4}
+.wrap{max-width:1400px;margin:0 auto;padding:32px 36px}
+.hdr{padding:1.2rem 0 1rem;border-bottom:1px solid var(--border-tertiary);margin-bottom:1.5rem}
+.hdr-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px}
+.hdr h1{font-size:32px;font-weight:600;color:var(--text-primary)}
+.badge{font-size:18px;padding:6px 16px;border-radius:8px;background:var(--bg-secondary);color:var(--text-secondary);border:1px solid var(--border-tertiary)}
+.badge.live{background:#EAF3DE;color:#3B6D11;border-color:#C8E0B0}
+.tabs{display:flex;gap:10px;margin-bottom:1.75rem;border-bottom:1px solid var(--border-tertiary);overflow-x:auto}
+.tabs button{font-size:19px;padding:14px 22px;border:none;background:transparent;cursor:pointer;color:var(--text-secondary);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;font-weight:500}
+.tabs button.active{color:var(--text-primary);font-weight:700;border-bottom:3px solid var(--border-info)}
+.view{display:none}
+.view.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:1.75rem}
+.kpi{background:var(--bg-secondary);border-radius:12px;padding:1.3rem 1.5rem}
+.kpi-label{font-size:16px;color:var(--text-secondary);margin-bottom:6px;font-weight:500}
+.kpi-val{font-size:32px;font-weight:700;color:var(--text-primary)}
+.kpi-sub{font-size:16px;color:var(--text-secondary);margin-top:4px}
+.kpi.danger .kpi-val{color:#A32D2D}
+.kpi.warn .kpi-val{color:#854F0B}
+.kpi.ok .kpi-val{color:#3B6D11}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center}
+.filter-row button{font-size:17px;padding:9px 18px;border-radius:8px;border:1px solid var(--border-secondary);background:transparent;cursor:pointer;color:var(--text-secondary);font-weight:500}
+.filter-row button.active{background:var(--bg-info);color:var(--text-info);border-color:var(--border-info)}
+.filter-label{font-size:17px;color:var(--text-secondary);margin-right:6px;align-self:center;font-weight:500}
+.date-picker{font-size:17px;padding:9px 14px;border-radius:8px;border:1px solid var(--border-secondary);background:var(--bg-primary)}
+.sort-hint{font-size:16px;color:var(--text-secondary);margin-bottom:14px}
+.table-wrap{overflow-x:auto;margin-bottom:1.75rem;border-radius:12px;border:1px solid var(--border-tertiary)}
+table{width:100%;border-collapse:collapse;font-size:18px;table-layout:fixed}
+th{font-size:16px;font-weight:700;color:var(--text-secondary);text-align:left;padding:14px 14px;border-bottom:1px solid var(--border-tertiary);white-space:nowrap;background:var(--bg-secondary)}
+td{padding:13px 14px;border-bottom:1px solid var(--border-tertiary);color:var(--text-primary);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr.expandable{cursor:pointer}
+tr.expandable:hover{background:var(--bg-secondary)}
+tr.sub-row td{color:var(--text-secondary);font-size:16px}
+tr.totals-row td{font-weight:700;border-top:2px solid var(--border-secondary);background:var(--bg-secondary)}
+.prog-wrap{background:var(--bg-secondary);border-radius:5px;height:11px;overflow:hidden;min-width:70px}
+.prog-bar{height:100%;border-radius:5px;transition:width .4s}
+.chip{display:inline-block;font-size:15px;padding:4px 12px;border-radius:8px;font-weight:700}
+.chip.ok{background:#EAF3DE;color:#3B6D11}
+.chip.warn{background:#FAEEDA;color:#854F0B}
+.chip.danger{background:#FCEBEB;color:#A32D2D}
+.rank-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:16px;font-weight:700;background:var(--bg-secondary);color:var(--text-secondary)}
+.rank-num.top{background:#E1F5EE;color:#085041}
+.tnd{display:inline-flex;align-items:center;gap:5px;font-size:17px;font-weight:700}
+.tnd.atras{color:#A32D2D}
+.tnd.ritmo{color:#854F0B}
+.tnd.adelante{color:#3B6D11}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:1.75rem}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+.chart-card{background:var(--bg-primary);border:1px solid var(--border-tertiary);border-radius:14px;padding:1.5rem}
+.chart-card h3{font-size:21px;font-weight:700;margin-bottom:16px;color:var(--text-primary)}
+.leg{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:14px;font-size:16px;color:var(--text-secondary);font-weight:500}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg .dot{width:13px;height:13px;border-radius:3px}
+.chevron{display:inline-block;transition:transform .2s;font-size:17px;margin-right:6px}
+.chevron.open{transform:rotate(90deg)}
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;gap:16px}
+.spinner{width:40px;height:40px;border:4px solid var(--border-tertiary);border-top-color:var(--border-info);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:#FCEBEB;border:1px solid #F0C4C4;border-radius:12px;padding:20px;color:#A32D2D;margin-bottom:1.5rem}
+.refresh-btn{font-size:16px;padding:8px 16px;border-radius:8px;border:1px solid var(--border-secondary);background:var(--bg-primary);cursor:pointer;color:var(--text-secondary)}
+.refresh-btn:disabled{opacity:0.6;cursor:wait}
+.refresh-btn:hover:not(:disabled){background:var(--bg-secondary)}
+
+/* ===== Diseño responsivo ===== */
+.table-wrap{-webkit-overflow-scrolling:touch}
+table{min-width:600px}
+
+@media(max-width:768px){
+  html,body{font-size:15px}
+  .wrap{padding:16px 14px}
+  .hdr h1{font-size:22px}
+  .badge{font-size:13px;padding:5px 12px}
+  .filter-row{gap:6px}
+  .filter-row button{font-size:13px;padding:7px 12px}
+  .filter-label{font-size:13px}
+  .date-picker{font-size:13px;padding:7px 10px}
+  .tabs{gap:4px}
+  .tabs button{font-size:14px;padding:10px 12px}
+  .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .kpi{padding:0.9rem 1rem}
+  .kpi-label{font-size:12px}
+  .kpi-val{font-size:22px}
+  .kpi-sub{font-size:12px}
+  table{font-size:13px;min-width:560px}
+  th{font-size:12px;padding:9px 8px}
+  td{padding:9px 8px}
+  .chart-card{padding:1rem}
+  .chart-card h3{font-size:16px}
+  .leg{font-size:12px;gap:10px}
+  .refresh-btn{font-size:13px;padding:7px 12px}
+  .sort-hint{font-size:12px}
+}
+
+@media(max-width:480px){
+  .hdr-top{flex-direction:column;align-items:flex-start}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  table{min-width:520px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="hdr-top">
+    <h1>Dashboard comercial — Tiendas Camejo</h1>
+    <span class="badge live" id="liveBadge">Cargando datos...</span>
+    <button class="refresh-btn" id="btnRefresh" onclick="manualRefresh()">↻ Actualizar datos</button>
+  </div>
+  <div class="filter-row" id="filterRowFecha" style="margin-top:14px;margin-bottom:0">
+    <span class="filter-label">Ver avance de:</span>
+    <select class="date-picker" id="selMes" onchange="onMesChange()"></select>
+    <span class="filter-label">hasta el día:</span>
+    <select class="date-picker" id="selDia" onchange="onDiaChange()"></select>
+  </div>
+</div>
+
+<div id="loadingScreen" class="loading-screen">
+  <div class="spinner"></div>
+  <div style="color:var(--text-secondary);font-size:18px">Cargando datos desde Google Sheets...</div>
+</div>
+
+<div id="errorScreen" style="display:none">
+  <div class="error-box" id="errorBox"></div>
+  <button class="refresh-btn" onclick="location.reload()">Reintentar</button>
+</div>
+
+<div id="mainContent" style="display:none">
+
+<div class="tabs">
+  <button class="active" onclick="setTab('leads',this)">Funnel de leads</button>
+  <button onclick="setTab('venta',this)">Venta general</button>
+  <button onclick="setTab('credito',this)">Avance de crédito</button>
+</div>
+
+<div class="view active" id="view-leads">
+  <div class="filter-row" id="filterRowL"><span class="filter-label">Unidad de negocio:</span></div>
+  <div class="kpi-grid" id="kpiGridL"></div>
+  <div class="sort-hint">Detalle por tienda · clic para ver por asesor</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:30px">#</th>
+          <th style="width:170px">Tienda / asesor</th>
+          <th style="width:65px;text-align:right">Total</th>
+          <th style="width:60px;text-align:right">Lead</th>
+          <th style="width:60px;text-align:right">MQL</th>
+          <th style="width:60px;text-align:right">SQL</th>
+          <th style="width:75px;text-align:right">Propuesta</th>
+          <th style="width:75px;text-align:right">Ganados</th>
+          <th style="width:75px;text-align:right">Perdidos</th>
+          <th style="width:110px">% conversión</th>
+          <th style="width:120px">Tendencia</th>
+          <th style="width:90px;text-align:right">Fríos</th>
+        </tr>
+      </thead>
+      <tbody id="tBodyL"></tbody>
+    </table>
+  </div>
+  <div class="chart-card" style="margin-bottom:1.75rem">
+    <h3 id="hChartFunnelDaily">Funnel diario por etapa</h3>
+    <div class="leg" id="legFunnelDaily"></div>
+    <div style="position:relative;height:300px"><canvas id="chartFunnelDaily"></canvas></div>
+  </div>
+
+  <div class="two-col">
+    <div class="chart-card">
+      <h3>Leads por etapa actual</h3>
+      <div class="leg" id="legEtapas"></div>
+      <div style="position:relative;height:280px"><canvas id="chartEtapas"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3 id="hChartLeadsDiarios">Leads nuevos por día</h3>
+      <div class="leg"><span><span class="dot" style="background:#534AB7"></span>Leads nuevos</span></div>
+      <div style="position:relative;height:280px"><canvas id="chartLeadsDiarios"></canvas></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="chart-card">
+      <h3>Leads diarios por unidad de negocio</h3>
+      <div class="leg" id="legDailyBU"></div>
+      <div style="position:relative;height:280px"><canvas id="chartLDailyBU"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>% de cierre por tienda</h3>
+      <div class="leg"><span><span class="dot" style="background:#1D9E75"></span>% cierre sobre total de leads</span></div>
+      <div style="position:relative;height:280px"><canvas id="chartLCierre"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:1.75rem">
+    <h3>Meta de tickets vs. meta de prospectos</h3>
+    <div class="sort-hint">Meta de prospectos = meta de tickets ÷ 0.35 (conversión promedio de 35%) · comparado contra leads reales generados</div>
+    <div class="table-wrap" style="margin-bottom:1.25rem">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:170px">Sucursal</th>
+            <th style="width:100px;text-align:right">Meta tickets</th>
+            <th style="width:110px;text-align:right">Meta prospectos</th>
+            <th style="width:100px;text-align:right">Leads reales</th>
+            <th style="width:160px">% prospección vs. ritmo</th>
+          </tr>
+        </thead>
+        <tbody id="tBodyProsp"></tbody>
+      </table>
+    </div>
+    <div class="leg"><span><span class="dot" style="background:#185FA5"></span>Leads reales</span><span><span class="dot" style="background:#D3D1C7"></span>Faltante a meta de prospectos</span></div>
+    <div style="position:relative;height:300px"><canvas id="chartProsp"></canvas></div>
+  </div>
+</div>
+
+<div class="view" id="view-venta">
+  <div class="filter-row" id="filterRowV"><span class="filter-label">Tienda:</span></div>
+  <div class="kpi-grid" id="kpiGridV"></div>
+  <div class="sort-hint">Ordenado por % avance vs. meta del mes · clic en una tienda para ver vendedores</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th style="width:140px">Tienda / vendedor</th>
+          <th style="width:95px;text-align:right">Meta $</th>
+          <th style="width:95px;text-align:right">Venta $</th>
+          <th style="width:90px">% avance</th>
+          <th style="width:110px">Tendencia</th>
+          <th style="width:100px;text-align:right">Brecha $</th>
+          <th style="width:75px;text-align:right">Meta tk</th>
+          <th style="width:75px;text-align:right">Tickets</th>
+          <th style="width:75px;text-align:center">Estado</th>
+        </tr>
+      </thead>
+      <tbody id="tBodyV"></tbody>
+    </table>
+  </div>
+  <div class="two-col">
+    <div class="chart-card">
+      <h3 id="hChartVAvance">% avance vs. óptimo por tienda</h3>
+      <div class="leg"><span><span class="dot" style="background:#0F6E56"></span>Avance real</span><span><span class="dot" style="background:#D3D1C7"></span>Brecha a óptimo</span></div>
+      <div style="position:relative;height:320px"><canvas id="chartVAvance"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Mezcla de venta por forma de pago</h3>
+      <div class="leg"><span><span class="dot" style="background:#534AB7"></span>Crédito LP</span><span><span class="dot" style="background:#378ADD"></span>Crédito CP</span><span><span class="dot" style="background:#1D9E75"></span>Contado</span></div>
+      <div style="position:relative;height:320px"><canvas id="chartVMix"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-card" style="margin-bottom:1.5rem">
+    <h3 id="hChartVDaily">Venta diaria del mes</h3>
+    <div class="leg"><span><span class="dot" style="background:#185FA5"></span>Venta del día</span></div>
+    <div style="position:relative;height:300px"><canvas id="chartVDaily"></canvas></div>
+  </div>
+</div>
+
+<div class="view" id="view-credito">
+  <div class="filter-row" id="filterRowC"><span class="filter-label">Categoría:</span>
+    <button class="active" onclick="setFilterCat('todas',this)">Todas</button>
+    <button onclick="setFilterCat('Muebleria',this)">Mueblería</button>
+    <button onclick="setFilterCat('Motocicletas',this)">Motocicletas</button>
+  </div>
+  <div class="kpi-grid" id="kpiGridC"></div>
+  <div class="sort-hint" id="sortHintC">Ordenado por % avance vs. meta del mes · clic para ver por vendedor</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th style="width:150px">Sucursal / vendedor</th>
+          <th style="width:90px;text-align:right">Meta créditos</th>
+          <th style="width:90px;text-align:right">Otorgados</th>
+          <th style="width:110px">% créditos</th>
+          <th style="width:110px;text-align:right">% importe</th>
+          <th style="width:120px">Tendencia</th>
+          <th style="width:80px;text-align:center">Estado</th>
+        </tr>
+      </thead>
+      <tbody id="tBodyC"></tbody>
+    </table>
+  </div>
+  <div class="two-col">
+    <div class="chart-card">
+      <h3>% avance de crédito por sucursal</h3>
+      <div class="leg"><span><span class="dot" style="background:#0F6E56"></span>Avance real</span><span><span class="dot" style="background:#D3D1C7"></span>Brecha a meta</span></div>
+      <div style="position:relative;height:320px"><canvas id="chartCAvance"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>% créditos vs. % importe</h3>
+      <div class="leg"><span><span class="dot" style="background:#185FA5"></span>% créditos</span><span><span class="dot" style="background:#0F6E56"></span>% importe</span></div>
+      <div style="position:relative;height:320px"><canvas id="chartCComp"></canvas></div>
+    </div>
+  </div>
+  <div class="chart-card" style="margin-bottom:1.5rem">
+    <h3>Ticket promedio real vs. meta por sucursal</h3>
+    <div class="leg"><span><span class="dot" style="background:#854F0B"></span>Ticket real</span></div>
+    <div style="position:relative;height:300px"><canvas id="chartCTicket"></canvas></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<script>
+Chart.defaults.font.size = 15;
+Chart.defaults.set('plugins.datalabels', { display: false });
+
+const API_BASE = 'https://script.google.com/macros/s/AKfycbx66DaJ8hFUUX0exVJGh6uSeFDW4b1h3SiEp-uv8sbDFZhT-yUcKsYW17x-Yv5acHto/exec';
+const URLS = {
+  METAS: API_BASE + '?sheet=METAS',
+  LEADS: API_BASE + '?sheet=LEADS',
+  VENTA: API_BASE + '?sheet=VENTA',
+  CREDITO: API_BASE + '?sheet=CREDITO',
+  PARTICIPACION: API_BASE + '?sheet=METASVEND',
+};
+
+// Normalizacion de nombres de tienda: como aparecen en VENTA/CREDITO/LEADS -> como aparecen en METAS
+const NOMBRE_MAP = {
+  'MATRIZ':'Matriz',
+  'TIZIMIN MUEBLES2':'Tizimín',
+  'TIZIMIN':'Tizimín',
+  'KANTUNILKIN':'Kantunilkín',
+  'CHEMAX':'Chemax',
+  'TEMOZON':'Temozón',
+  'CAMB. 2 (OLEGARIO)':'Cambaceo Olegario',
+  // Camejo Tizi en LEADS corresponde a Tizimín
+  'CAMEJO TIZI':'Tizimín',
+  'DIGITAL1':'Digital1',
+  'DIGITAL2':'Digital2',
+};
+function normalizeTienda(raw){
+  if(!raw) return null;
+  const key = raw.toString().trim().toUpperCase().replace(/\s+/g,' ');
+  const keyNoSpace = key.replace(/\s+/g,'');
+  return NOMBRE_MAP[key] || NOMBRE_MAP[keyNoSpace] || null; // null = se descarta (tiendas fuera de alcance: BODEGA, DIGITAL, MAYOREO, SUZUKI...)
+}
+
+function normalizeMes(raw){
+  if(!raw) return null;
+  raw = raw.toString().trim();
+  // Caso 1: ya viene como YYYY-MM
+  if(/^\d{4}-\d{2}$/.test(raw)) return raw;
+  // Caso 2: viene como fecha completa DD/MM/YYYY (cuando Google Sheets exporta una celda formateada como fecha)
+  if(raw.includes('/')){
+    const partes = raw.split('/');
+    if(partes.length === 3){
+      const [d,m,y] = partes;
+      return `${y}-${m.padStart(2,'0')}`;
+    }
+  }
+  return null;
+}
+
+function normalizeCategoria(raw){
+  const c = (raw||'').toString().trim();
+  if(c === 'Motocarros') return 'Motocicletas';
+  return c;
+}
+
+// Estado global de filtro de fecha
+let SEL_MES = null; // formato 'YYYY-MM'
+let SEL_DIA = null; // numero de dia, o null = todo el mes
+let DIAS_EN_MES = 30;
+
+function diasEnMes(yyyymm){
+  const [y,m] = yyyymm.split('-').map(Number);
+  return new Date(y, m, 0).getDate();
+}
+
+function buildSelectores(){
+  try{
+    const meses = [...new Set(DATA.metas.map(m=>m.mes).filter(Boolean))].sort();
+    if(meses.length === 0){
+      document.getElementById('selMes').innerHTML = '<option>Sin meses en METAS</option>';
+      document.getElementById('selDia').innerHTML = '<option>—</option>';
+      return;
+    }
+    if(!SEL_MES || !meses.includes(SEL_MES)) SEL_MES = meses[meses.length-1];
+    const nombresMes = {'01':'Enero','02':'Febrero','03':'Marzo','04':'Abril','05':'Mayo','06':'Junio','07':'Julio','08':'Agosto','09':'Septiembre','10':'Octubre','11':'Noviembre','12':'Diciembre'};
+    const selMes = document.getElementById('selMes');
+    selMes.innerHTML = meses.map(m=>{
+      const [y,mm] = m.split('-');
+      return `<option value="${m}" ${m===SEL_MES?'selected':''}>${nombresMes[mm]||mm} ${y}</option>`;
+    }).join('');
+
+    DIAS_EN_MES = diasEnMes(SEL_MES);
+    if(!SEL_DIA || SEL_DIA > DIAS_EN_MES) SEL_DIA = DIAS_EN_MES;
+    const selDia = document.getElementById('selDia');
+    let opts = '';
+    for(let d=1; d<=DIAS_EN_MES; d++){ opts += `<option value="${d}" ${d===SEL_DIA?'selected':''}>Día ${d}</option>`; }
+    selDia.innerHTML = opts;
+  } catch(err){
+    console.error('Error en buildSelectores:', err);
+    document.getElementById('selDia').innerHTML = '<option>Error: '+err.message+'</option>';
+  }
+}
+
+function onMesChange(){
+  SEL_MES = document.getElementById('selMes').value;
+  DIAS_EN_MES = diasEnMes(SEL_MES);
+  if(SEL_DIA > DIAS_EN_MES) SEL_DIA = DIAS_EN_MES;
+  let opts = '';
+  for(let d=1; d<=DIAS_EN_MES; d++){ opts += `<option value="${d}" ${d===SEL_DIA?'selected':''}>Día ${d}</option>`; }
+  document.getElementById('selDia').innerHTML = opts;
+  renderAll();
+}
+function onDiaChange(){
+  SEL_DIA = parseInt(document.getElementById('selDia').value);
+  renderAll();
+}
+function renderAll(){ renderL(); renderV(); renderC(); }
+
+// Filtra cualquier arreglo con campo .fecha={iso,year,month,day} para que caiga en SEL_MES, dia <= SEL_DIA
+function filtraPorFecha(rows, fechaField){
+  const [selY, selM] = SEL_MES.split('-').map(Number);
+  return rows.filter(r=>{
+    const f = r[fechaField];
+    if(!f) return false;
+    return f.year===selY && f.month===selM && f.day<=SEL_DIA;
+  });
+}
+
+function parseMonto(s){
+  if(typeof s === 'number') return s;
+  if(!s) return 0;
+  const cleaned = s.toString().replace(/\$/g,'').replace(/,/g,'').trim();
+  const n = parseFloat(cleaned);
+  return isNaN(n) ? 0 : n;
+}
+
+function parseFechaDMY(s){
+  if(!s) return null;
+  s = s.toString().trim();
+  // Formato DD/MM/YYYY
+  if(s.includes('/')){
+    const parts = s.split('/');
+    if(parts.length === 3){
+      const [d,m,y] = parts;
+      return { iso: `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`, year: parseInt(y), month: parseInt(m), day: parseInt(d) };
+    }
+  }
+  // Formato YYYY-MM-DD
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)){
+    const [y,m,d] = s.split('-');
+    return { iso: s, year: parseInt(y), month: parseInt(m), day: parseInt(d) };
+  }
+  // Formato YYYY-MM (sin dia) -- caso de respaldo, no deberia ocurrir si la celda esta bien formateada
+  if(/^\d{4}-\d{2}$/.test(s)){
+    const [y,m] = s.split('-');
+    console.warn('Fecha sin día detectada, se usará día 1:', s);
+    return { iso: `${s}-01`, year: parseInt(y), month: parseInt(m), day: 1 };
+  }
+  return null;
+}
+
+function parseCSV(text){
+  const lines = text.replace(/\r/g,'').split('\n');
+  if(lines.length === 0) return [];
+  const headers = splitCSVLine(lines[0]);
+  const rows = [];
+  for(let i=1; i<lines.length; i++){
+    if(!lines[i].trim()) continue;
+    const values = splitCSVLine(lines[i]);
+    const obj = {};
+    headers.forEach((h,idx)=>{ obj[h.trim()] = values[idx] !== undefined ? values[idx].trim() : ''; });
+    rows.push(obj);
+  }
+  return rows;
+}
+function splitCSVLine(line){
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for(let i=0;i<line.length;i++){
+    const ch = line[i];
+    if(ch === '"'){ inQuotes = !inQuotes; }
+    else if(ch === ',' && !inQuotes){ result.push(current); current=''; }
+    else { current += ch; }
+  }
+  result.push(current);
+  return result;
+}
+
+let jsonpCounter = 0;
+function fetchJSONP(url){
+  return new Promise((resolve, reject) => {
+    const callbackName = 'jsonpCallback_' + (jsonpCounter++);
+    const script = document.createElement('script');
+    let timeoutId;
+
+    window[callbackName] = (data) => {
+      cleanup();
+      if(data && data.error) reject(new Error(data.error));
+      else resolve(data.rows || []);
+    };
+
+    function cleanup(){
+      clearTimeout(timeoutId);
+      delete window[callbackName];
+      if(script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    script.onerror = () => { cleanup(); reject(new Error('No se pudo cargar: ' + url)); };
+    timeoutId = setTimeout(() => { cleanup(); reject(new Error('Tiempo de espera agotado cargando: ' + url)); }, 45000);
+
+    const sep = url.includes('?') ? '&' : '?';
+    script.src = url + sep + 'callback=' + callbackName;
+    document.head.appendChild(script);
+  });
+}
+async function fetchCSV(url){
+  return await fetchJSONP(url);
+}
+
+function fmt$(n){ return '$'+Math.round(n).toLocaleString('es-MX'); }
+function fmtPct(n){ return (n*100).toFixed(1)+'%'; }
+function fmtPctSigned(n){ return (n>=0?'+':'')+(n*100).toFixed(1)+'%'; }
+function getParticipacion(tienda, asesor){
+  if(!asesor) return null;
+  const asesorUp = asesor.trim().toUpperCase();
+  const row = DATA.participacion.find(p=>p.tienda===tienda && p.asesor.trim().toUpperCase()===asesorUp);
+  return row ? row.pct : null;
+}
+function acortarNombre(nombreCompleto){
+  if(!nombreCompleto) return '';
+  const palabras = nombreCompleto.trim().split(/\s+/);
+  const n = palabras.length;
+  if(n<=2) return nombreCompleto;
+  if(n===3) return `${palabras[0]} ${palabras[1]}`;
+  if(n===4) return `${palabras[0]} ${palabras[2]}`;
+  if(n===5) return `${palabras[0]} ${palabras[3]}`;
+  return `${palabras[0]} ${palabras[1]}`;
+}
+function tendBadge(gap, umbral){
+  umbral = umbral || 0.02;
+  if(gap==null) return '—';
+  if(gap>umbral) return `<span class="tnd adelante">▲ ${fmtPctSigned(gap)}</span>`;
+  if(gap<-umbral) return `<span class="tnd atras">▼ ${fmtPctSigned(gap)}</span>`;
+  return `<span class="tnd ritmo">— ${fmtPctSigned(gap)}</span>`;
+}
+function fmtNum(n){ return Math.round(n).toLocaleString('es-MX'); }
+function prog(p,color,max){ max=max||1; const w=Math.min((p/max)*100,100).toFixed(1); return `<div class="prog-wrap"><div class="prog-bar" style="width:${w}%;background:${color}"></div></div>`; }
+function chip(p,opt){ if(p>=opt) return '<span class="chip ok">Al día</span>'; if(p>=opt*0.6) return '<span class="chip warn">Bajo</span>'; return '<span class="chip danger">Crítico</span>'; }
+
+let DATA = { metas:[], leads:[], venta:[], credito:[], participacion:[] };
+let YA_CARGADO_UNA_VEZ = false;
+
+async function manualRefresh(){
+  const btn = document.getElementById('btnRefresh');
+  const badge = document.getElementById('liveBadge');
+  btn.disabled = true;
+  btn.textContent = '↻ Actualizando...';
+  badge.textContent = 'Actualizando datos...';
+  await loadAll();
+  btn.disabled = false;
+  btn.textContent = '↻ Actualizar datos';
+}
+
+async function loadAll(){
+  try{
+    // Cargamos en secuencia (no en paralelo) porque Apps Script tiene un limite de
+    // ejecuciones simultaneas desde el mismo script, y pedir las 5 hojas a la vez
+    // causaba que alguna fallara de forma aleatoria.
+    const badge = document.getElementById('liveBadge');
+    badge.textContent = 'Cargando metas...';
+    const metasRaw = await fetchCSV(URLS.METAS);
+    badge.textContent = 'Cargando leads...';
+    const leadsRaw = await fetchCSV(URLS.LEADS);
+    badge.textContent = 'Cargando venta...';
+    const ventaRaw = await fetchCSV(URLS.VENTA);
+    badge.textContent = 'Cargando crédito...';
+    const creditoRaw = await fetchCSV(URLS.CREDITO);
+    badge.textContent = 'Cargando participación...';
+    const participacionRaw = await fetchCSV(URLS.PARTICIPACION);
+
+    DATA.metas = metasRaw.map(r=>({
+      mes: normalizeMes(r.mes),
+      tienda: r.tienda,
+      meta_venta_importe: parseMonto(r.meta_venta_importe),
+      meta_venta_tickets: parseInt(r.meta_venta_tickets)||0,
+      meta_credito_mueb_creditos: parseInt(r.meta_credito_mueb_creditos)||0,
+      meta_credito_mueb_importe: parseMonto(r.meta_credito_mueb_importe),
+      meta_credito_moto_creditos: parseInt(r.meta_credito_moto_creditos)||0,
+      meta_credito_moto_importe: parseMonto(r.meta_credito_moto_importe),
+    })).filter(m=>m.mes);
+
+    DATA.leads = leadsRaw.map(r=>{
+      const tienda = normalizeTienda(r.tienda);
+      if(!tienda) return null;
+      const fc = parseFechaDMY(r.fecha_creacion);
+      const fa = parseFechaDMY(r.fecha_ultima_accion);
+      if(!fc) return null;
+      return {
+        folio: r.folio_lead, tienda, vendedor: r.vendedor,
+        etapa: (r.etapa_actual||'').toString().trim(),
+        fecha_creacion: fc, fecha_ultima_accion: fa,
+      };
+    }).filter(Boolean);
+
+    DATA.venta = ventaRaw.map(r=>{
+      const tienda = normalizeTienda(r.tienda);
+      if(!tienda) return null;
+      const f = parseFechaDMY(r.fecha);
+      if(!f) return null;
+      return {
+        tienda, fecha: f, vendedor: r.vendedor,
+        importe: parseMonto(r.venta_importe), tickets: parseInt(r.tickets)||0,
+        tipo: (r.tipo||'').toString().trim().toUpperCase(),
+      };
+    }).filter(Boolean);
+
+    DATA.credito = creditoRaw.map(r=>{
+      const tienda = normalizeTienda(r.sucursal);
+      if(!tienda) return null;
+      const f = parseFechaDMY(r.fecha);
+      if(!f) return null;
+      return {
+        tienda, fecha: f, vendedor: r.vendedor,
+        categoria: normalizeCategoria(r.categoria),
+        creditos: parseInt(r.creditos_otorgados)||0,
+        importe: parseMonto(r.importe),
+      };
+    }).filter(Boolean);
+
+    DATA.participacion = participacionRaw.map(r=>{
+      const asesorRaw = (r.ASESOR||'').toString().trim();
+      if(!asesorRaw || asesorRaw.toUpperCase()==='TOTAL') return null;
+      const tienda = normalizeTienda(r.SUCURSAL);
+      if(!tienda) return null;
+      let pctRaw = r.PARTICIPACION;
+      let pct;
+      if(typeof pctRaw === 'number'){
+        // Si Sheets ya lo trae como fraccion (0.8) lo dejamos igual; si viene como 80 (numero entero >1) lo dividimos
+        pct = pctRaw > 1 ? pctRaw/100 : pctRaw;
+      } else {
+        pct = parseFloat((pctRaw||'0').toString().replace('%','').trim())/100;
+      }
+      return { tienda, asesor: asesorRaw, pct: isNaN(pct)?0:pct };
+    }).filter(Boolean);
+
+    buildSelectores();
+
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('mainContent').style.display = 'block';
+    document.getElementById('liveBadge').textContent = 'Actualizado · ' + new Date().toLocaleString('es-MX');
+    YA_CARGADO_UNA_VEZ = true;
+
+    renderAll();
+  } catch(err){
+    if(YA_CARGADO_UNA_VEZ){
+      // Esto fue un refresh manual fallido: no tapar el dashboard que ya se estaba viendo
+      document.getElementById('liveBadge').textContent = '⚠ No se pudo actualizar: ' + err.message;
+    } else {
+      // Primera carga fallida: si mostramos el error completo
+      document.getElementById('loadingScreen').style.display = 'none';
+      document.getElementById('errorScreen').style.display = 'block';
+      document.getElementById('errorBox').textContent = 'Error al cargar datos: ' + err.message;
+    }
+  }
+}
+
+/* ============ TAB: LEADS ============ */
+let filterBU = 'todas';
+function buildFilterRowL(){
+  const tiendas = [...new Set(DATA.leads.map(l=>l.tienda))].sort();
+  let html = '<span class="filter-label">Unidad de negocio:</span>';
+  html += `<button class="${filterBU==='todas'?'active':''}" onclick="setFilterBU('todas')">Todas</button>`;
+  tiendas.forEach(t=>{ html += `<button class="${filterBU===t?'active':''}" onclick="setFilterBU('${t}')">${t}</button>`; });
+  document.getElementById('filterRowL').innerHTML = html;
+}
+function setFilterBU(t){ filterBU=t; renderL(); }
+function getLeadsFiltered(){
+  const base = filtraPorFecha(DATA.leads, 'fecha_creacion');
+  return filterBU==='todas' ? base : base.filter(l=>l.tienda===filterBU);
+}
+const CONV_PROSPECCION = 0.35;
+const ETAPAS_ACTIVAS = ['Lead','MQL','SQL','Propuesta'];
+const ETAPA_GANADO = 'Cierre';
+const ETAPAS_PERDIDO = ['Cierre (negativo)','Lead sin respuesta','Lead falta de seguimiento'];
+// Las etapas en el Sheet pueden venir con prefijo numerico, ej "5.Cierre" o "5. Cierre (negativo)"
+// normalizamos quitando numeros/puntos iniciales y espacios extra para comparar de forma robusta
+function limpiarEtapa(etapa){
+  if(!etapa) return '';
+  return etapa.toString().replace(/^\s*\d+\.\s*/, '').trim();
+}
+function esGanado(etapa){ return limpiarEtapa(etapa) === ETAPA_GANADO; }
+function esPerdido(etapa){ return ETAPAS_PERDIDO.includes(limpiarEtapa(etapa)); }
+function esActivo(etapa){ return ETAPAS_ACTIVAS.includes(limpiarEtapa(etapa)); }
+function buildKPIL(){
+  const l = getLeadsFiltered();
+  const total = l.length;
+  const ganados = l.filter(x=>esGanado(x.etapa)).length;
+  const perdidos = l.filter(x=>esPerdido(x.etapa)).length;
+  const resueltos = ganados + perdidos;
+  const conv = total>0 ? ganados/total : 0;
+  const cutoff = new Date(`${SEL_MES}-${String(SEL_DIA).padStart(2,'0')}`);
+  const frios = l.filter(x=>{
+    if(!x.fecha_ultima_accion || !esActivo(x.etapa)) return false;
+    const fa = new Date(x.fecha_ultima_accion.iso);
+    const dias = (cutoff - fa)/(1000*60*60*24);
+    return dias >= 5;
+  }).length;
+
+  // Proyeccion de LEADS EN CIERRE (ganados): ritmo de cierres ganados por dia, extrapolado a todo el mes
+  const proyCierre = SEL_DIA>0 ? Math.round(ganados / SEL_DIA * DIAS_EN_MES) : 0;
+
+  // Meta de prospectos total del periodo (tickets meta / 0.35), respetando el filtro de tienda actual
+  const metasMesL = getMetasDelMes();
+  const metasFiltradas = filterBU==='todas' ? metasMesL : metasMesL.filter(m=>m.tienda===filterBU);
+  const metaProspTotal = metasFiltradas.reduce((s,m)=>s+(m.meta_venta_tickets/CONV_PROSPECCION),0);
+  const pctAlcanceCierre = metaProspTotal>0 ? proyCierre/metaProspTotal : 0;
+
+  // Proyeccion de GENERACION DE LEADS (todos, no solo ganados): ritmo de leads totales por dia
+  const proyGeneracion = SEL_DIA>0 ? Math.round(total / SEL_DIA * DIAS_EN_MES) : 0;
+  const pctAlcanceGeneracion = metaProspTotal>0 ? proyGeneracion/metaProspTotal : 0;
+
+  // Mejor desempeño = sucursal con MAS LEADS GENERADOS (volumen) -- solo tiene sentido si se ven varias tiendas a la vez
+  let mejorHtml = '';
+  if(filterBU==='todas'){
+    const tiendasEval = [...new Set(DATA.leads.map(x=>x.tienda))];
+    let mejor = null;
+    tiendasEval.forEach(t=>{
+      const lt = filtraPorFecha(DATA.leads.filter(x=>x.tienda===t), 'fecha_creacion');
+      if(lt.length===0) return;
+      if(!mejor || lt.length>mejor.total) mejor = { tienda:t, total: lt.length };
+    });
+    if(mejor){
+      mejorHtml = `<div class="kpi ok"><div class="kpi-label">Mejor desempeño</div><div class="kpi-val">${mejor.tienda}</div><div class="kpi-sub">${fmtNum(mejor.total)} leads generados</div></div>`;
+    }
+  }
+
+  const kpis=[
+    {l:'Leads totales',v:fmtNum(total),s:`al día ${SEL_DIA}`,cls:''},
+    {l:'% conversión',v:fmtPct(conv),s:`${fmtNum(ganados)} ganados / ${fmtNum(total)} leads totales`,cls:conv>=0.15?'ok':conv>=0.08?'warn':'danger'},
+    {l:'Proy. leads en cierre',v:fmtNum(proyCierre),s:`${fmtPct(pctAlcanceCierre)} de meta: ${fmtNum(Math.round(metaProspTotal))}`,cls:pctAlcanceCierre>=1?'ok':pctAlcanceCierre>=0.7?'warn':'danger'},
+    {l:'Proy. generación de leads',v:fmtNum(proyGeneracion),s:`${fmtPct(pctAlcanceGeneracion)} de meta: ${fmtNum(Math.round(metaProspTotal))}`,cls:pctAlcanceGeneracion>=1?'ok':pctAlcanceGeneracion>=0.7?'warn':'danger'},
+    {l:'Leads fríos',v:fmtNum(frios),s:'+5 días sin acción',cls:frios>0?'danger':'ok'},
+  ];
+  document.getElementById('kpiGridL').innerHTML=kpis.map(k=>`<div class="kpi ${k.cls}"><div class="kpi-label">${k.l}</div><div class="kpi-val">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('') + mejorHtml;
+}
+let expandedL = {};
+function toggleExpandL(t){ expandedL[t]=!expandedL[t]; buildTableL(); }
+
+// Calcula el desglose por etapa de un conjunto de leads: Lead, MQL, SQL, Propuesta, Ganados, Perdidos
+function desgloseEtapas(leads){
+  const out = { Lead:0, MQL:0, SQL:0, Propuesta:0, ganados:0, perdidos:0 };
+  leads.forEach(x=>{
+    const e = limpiarEtapa(x.etapa);
+    if(ETAPAS_ACTIVAS.includes(e)) out[e]++;
+    else if(esGanado(x.etapa)) out.ganados++;
+    else if(esPerdido(x.etapa)) out.perdidos++;
+  });
+  return out;
+}
+function filaEtapasHTML(d){
+  return `<td style="text-align:right">${d.Lead}</td><td style="text-align:right">${d.MQL}</td><td style="text-align:right">${d.SQL}</td><td style="text-align:right">${d.Propuesta}</td><td style="text-align:right">${d.ganados}</td><td style="text-align:right">${d.perdidos}</td>`;
+}
+
+function buildTableL(){
+  const base = getLeadsFiltered();
+  const tiendas = [...new Set(base.map(l=>l.tienda))];
+  const cutoff = new Date(`${SEL_MES}-${String(SEL_DIA).padStart(2,'0')}`);
+  const rows = tiendas.map(t=>{
+    const l = base.filter(x=>x.tienda===t);
+    const d = desgloseEtapas(l);
+    const frios = l.filter(x=>{
+      if(!x.fecha_ultima_accion || !esActivo(x.etapa)) return false;
+      const dias = (cutoff - new Date(x.fecha_ultima_accion.iso))/(1000*60*60*24);
+      return dias >= 5;
+    }).length;
+    const metasMesL2 = getMetasDelMes();
+    const metaTienda = metasMesL2.find(m=>m.tienda===t);
+    const ritmoEsperadoL = SEL_DIA / DIAS_EN_MES;
+    const asesores = [...new Set(l.map(x=>x.vendedor).filter(Boolean))].map(ven=>{
+      const lv = l.filter(x=>x.vendedor===ven);
+      const dv = desgloseEtapas(lv);
+      const conv = lv.length>0?dv.ganados/lv.length:0;
+      const pct = getParticipacion(t, ven);
+      const metaProspV = (metaTienda && pct!=null) ? (metaTienda.meta_venta_tickets/CONV_PROSPECCION)*pct : null;
+      const avanceV = metaProspV>0 ? lv.length/metaProspV : null;
+      const gapV = avanceV!=null ? avanceV-ritmoEsperadoL : null;
+      return { nombre: ven, total: lv.length, d: dv, conv, metaProspV, avanceV, gapV };
+    }).sort((a,b)=>b.total-a.total);
+    return { tienda:t, total:l.length, d, conv: l.length>0?d.ganados/l.length:0, frios, asesores };
+  }).sort((a,b)=>b.conv-a.conv);
+
+  const ritmoEsperadoTabla = SEL_DIA / DIAS_EN_MES;
+  const metasMesTabla = getMetasDelMes();
+
+  let html = '';
+  rows.forEach((r,i)=>{
+    const isOpen = expandedL[r.tienda];
+    const metaT = metasMesTabla.find(m=>m.tienda===r.tienda);
+    const metaProspT = metaT ? metaT.meta_venta_tickets/CONV_PROSPECCION : null;
+    const avanceProspT = metaProspT>0 ? r.total/metaProspT : null;
+    const gapT = avanceProspT!=null ? avanceProspT-ritmoEsperadoTabla : null;
+    html += `<tr class="expandable" onclick="toggleExpandL('${r.tienda}')">
+    <td><span class="rank-num ${i<3?'top':''}">${i+1}</span></td>
+    <td style="font-weight:600"><span class="chevron ${isOpen?'open':''}">›</span>${r.tienda}</td>
+    <td style="text-align:right">${r.total}</td>
+    ${filaEtapasHTML(r.d)}
+    <td>${prog(r.conv,'#1D9E75')} <span style="font-size:15px;color:var(--text-secondary)">${fmtPct(r.conv)}</span></td>
+    <td>${tendBadge(gapT,0.02)}</td>
+    <td style="text-align:right;color:${r.frios>0?'#A32D2D':'inherit'};font-weight:${r.frios>0?'700':'400'}">${r.frios}</td></tr>`;
+    if(isOpen){
+      if(r.asesores.length===0){
+        html += `<tr class="sub-row"><td></td><td style="padding-left:30px" colspan="10">Sin asesor capturado para esta tienda</td></tr>`;
+      } else {
+        r.asesores.forEach(a=>{
+          html += `<tr class="sub-row"><td></td><td style="padding-left:30px">${acortarNombre(a.nombre)}</td><td style="text-align:right">${a.total}</td>${filaEtapasHTML(a.d)}<td>${fmtPct(a.conv)}</td><td>${tendBadge(a.gapV,0.02)}</td><td></td></tr>`;
+        });
+      }
+    }
+  });
+
+  // Fila de totales
+  const totalGeneral = rows.reduce((s,r)=>s+r.total,0);
+  const dTotal = { Lead:0, MQL:0, SQL:0, Propuesta:0, ganados:0, perdidos:0 };
+  rows.forEach(r=>{ Object.keys(dTotal).forEach(k=>dTotal[k]+=r.d[k]); });
+  const convGeneral = totalGeneral>0 ? dTotal.ganados/totalGeneral : 0;
+  const friosGeneral = rows.reduce((s,r)=>s+r.frios,0);
+  const metaProspGeneral = metasMesTabla.reduce((s,m)=>s+(m.meta_venta_tickets/CONV_PROSPECCION),0);
+  const avanceProspGeneral = metaProspGeneral>0 ? totalGeneral/metaProspGeneral : 0;
+  const gapGeneral = avanceProspGeneral - ritmoEsperadoTabla;
+  html += `<tr class="totals-row">
+    <td></td>
+    <td>Total</td>
+    <td style="text-align:right">${totalGeneral}</td>
+    ${filaEtapasHTML(dTotal)}
+    <td>${fmtPct(convGeneral)}</td>
+    <td>${tendBadge(gapGeneral,0.02)}</td>
+    <td style="text-align:right">${friosGeneral}</td></tr>`;
+
+  document.getElementById('tBodyL').innerHTML = html;
+}
+let chartEtapas, chartLeadsDiarios, chartFunnelDaily, chartLDailyBU, chartLCierre, chartProsp;
+function buildChartsL(){
+  const l = getLeadsFiltered();
+  const etapaCounts = {};
+  l.forEach(x=>{ const e = limpiarEtapa(x.etapa) || 'Sin etapa'; etapaCounts[e] = (etapaCounts[e]||0)+1; });
+  const etapas = Object.keys(etapaCounts).sort();
+  const colors = ['#AFA9EC','#7F77DD','#534AB7','#3C3489','#1D9E75','#D85A30','#854F0B'];
+  document.getElementById('legEtapas').innerHTML = etapas.map((e,i)=>`<span><span class="dot" style="background:${colors[i%colors.length]}"></span>${e}</span>`).join('');
+  if(chartEtapas) chartEtapas.destroy();
+  chartEtapas = new Chart(document.getElementById('chartEtapas'),{type:'bar',data:{labels:etapas,datasets:[{label:'Leads',data:etapas.map(e=>etapaCounts[e]),backgroundColor:etapas.map((_,i)=>colors[i%colors.length])}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}}}});
+
+  // Leads nuevos por dia del mes seleccionado, hasta el dia de corte
+  const [selY, selM] = SEL_MES.split('-').map(Number);
+  const nombresMesCorto = {1:'Ene',2:'Feb',3:'Mar',4:'Abr',5:'May',6:'Jun',7:'Jul',8:'Ago',9:'Sep',10:'Oct',11:'Nov',12:'Dic'};
+  const dias = [];
+  for(let d=1; d<=SEL_DIA; d++){ dias.push(d); }
+  const counts = dias.map(d=> l.filter(x=>x.fecha_creacion && x.fecha_creacion.day===d).length );
+  if(chartLeadsDiarios) chartLeadsDiarios.destroy();
+  chartLeadsDiarios = new Chart(document.getElementById('chartLeadsDiarios'),{type:'bar',data:{labels:dias,datasets:[{label:'Leads nuevos',data:counts,backgroundColor:'#534AB7'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:0,autoSkip:true}}}}});
+  document.getElementById('hChartLeadsDiarios').textContent = `Leads nuevos por día · del 1 al ${SEL_DIA} de ${nombresMesCorto[selM]}`;
+
+  // Funnel diario por etapa: agrupar por FECHA_ULTIMA_ACCION (cuando el lead se movio a esa etapa), no por creacion
+  // Solo etapas ACTIVAS + GANADO se grafican (los perdidos se muestran aparte, no saturan el funnel de proceso)
+  const [selYf, selMf] = SEL_MES.split('-').map(Number);
+  const leadsConAccionEnMes = DATA.leads.filter(x=>{
+    if(filterBU!=='todas' && x.tienda!==filterBU) return false;
+    const fa = x.fecha_ultima_accion;
+    if(!fa) return false;
+    return fa.year===selYf && fa.month===selMf && fa.day<=SEL_DIA;
+  });
+  const etapasOrden = [...ETAPAS_ACTIVAS, ETAPA_GANADO];
+  const etapaColorMap = {'Lead':'#AFA9EC','MQL':'#7F77DD','SQL':'#534AB7','Propuesta':'#3C3489','Cierre':'#1D9E75'};
+  const datasetsFunnel = etapasOrden.map(et=>({
+    label: et,
+    data: dias.map(d => leadsConAccionEnMes.filter(x=>x.fecha_ultima_accion.day===d && limpiarEtapa(x.etapa)===et).length),
+    backgroundColor: etapaColorMap[et],
+    stack: 's',
+  }));
+  document.getElementById('legFunnelDaily').innerHTML = etapasOrden.map(et=>`<span><span class="dot" style="background:${etapaColorMap[et]}"></span>${et}</span>`).join('');
+  if(chartFunnelDaily) chartFunnelDaily.destroy();
+  chartFunnelDaily = new Chart(document.getElementById('chartFunnelDaily'),{type:'bar',data:{labels:dias,datasets:datasetsFunnel},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{maxRotation:0,autoSkip:true}},y:{stacked:true}}}});
+  document.getElementById('hChartFunnelDaily').textContent = `Funnel diario por etapa · del 1 al ${SEL_DIA} de ${nombresMesCorto[selM]}`;
+
+  // Leads diarios por unidad de negocio: si hay filtro de tienda activo, solo esa tienda; si no, todas
+  const tiendasBU = filterBU==='todas' ? [...new Set(DATA.leads.map(x=>x.tienda))].sort() : [filterBU];
+  const buColors = ['#534AB7','#D85A30','#378ADD','#1D9E75','#D4537E','#854F0B','#3C3489','#A32D2D'];
+  document.getElementById('legDailyBU').innerHTML = tiendasBU.map((t,i)=>`<span><span class="dot" style="background:${buColors[i%buColors.length]}"></span>${t}</span>`).join('');
+  const datasetsBU = tiendasBU.map((t,i)=>({
+    label: t,
+    data: dias.map(d => l.filter(x=>x.tienda===t && x.fecha_creacion && x.fecha_creacion.day===d).length),
+    borderColor: buColors[i%buColors.length], backgroundColor: buColors[i%buColors.length],
+    tension:0.3, pointRadius:2, borderWidth:2, fill:false,
+  }));
+  if(chartLDailyBU) chartLDailyBU.destroy();
+  chartLDailyBU = new Chart(document.getElementById('chartLDailyBU'),{type:'line',data:{labels:dias,datasets:datasetsBU},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:0,autoSkip:true}}}}});
+
+  // % de cierre por tienda (barra horizontal) -- usa ganados/total leads, y respeta filtro de tienda
+  const tiendasConv = tiendasBU.map(t=>{
+    const lt = l.filter(x=>x.tienda===t);
+    const ganados = lt.filter(x=>esGanado(x.etapa)).length;
+    return { tienda:t, conv: lt.length>0?ganados/lt.length:0 };
+  }).sort((a,b)=>b.conv-a.conv);
+  if(chartLCierre) chartLCierre.destroy();
+  chartLCierre = new Chart(document.getElementById('chartLCierre'),{type:'bar',data:{labels:tiendasConv.map(t=>t.tienda),datasets:[{label:'% cierre',data:tiendasConv.map(t=>Math.round(t.conv*1000)/10),backgroundColor:'#1D9E75'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'%'}}}}});
+
+  buildProspeccion();
+}
+
+/* ===== Meta de tickets vs. meta de prospectos ===== */
+function buildProspeccion(){
+  const metasMes = getMetasDelMes();
+  const ritmoEsperado = SEL_DIA / DIAS_EN_MES;
+  const rows = metasMes.map(m=>{
+    const metaProsp = m.meta_venta_tickets / CONV_PROSPECCION;
+    // mapear nombre de tienda de METAS a nombre usado en LEADS (Tizimín en METAS = Tizimín/Camejo Tizi en LEADS, ya normalizado igual)
+    const leadsReales = DATA.leads.filter(l=>{
+      if(l.tienda !== m.tienda) return false;
+      const f = l.fecha_creacion;
+      const [selY, selM] = SEL_MES.split('-').map(Number);
+      return f.year===selY && f.month===selM && f.day<=SEL_DIA;
+    }).length;
+    const avanceProsp = metaProsp>0 ? leadsReales/metaProsp : 0;
+    return { tienda:m.tienda, metaTk:m.meta_venta_tickets, metaProsp, leadsReales, avanceProsp, gap: avanceProsp-ritmoEsperado };
+  }).sort((a,b)=>b.avanceProsp-a.avanceProsp);
+
+  let htmlProsp = rows.map(r=>{
+    let tnd;
+    if(r.gap>0.02) tnd = `<span class="tnd adelante">▲ ${fmtPctSigned(r.gap)}</span>`;
+    else if(r.gap<-0.02) tnd = `<span class="tnd atras">▼ ${fmtPctSigned(r.gap)}</span>`;
+    else tnd = `<span class="tnd ritmo">— ${fmtPctSigned(r.gap)}</span>`;
+    return `<tr>
+      <td style="font-weight:600">${r.tienda}</td>
+      <td style="text-align:right">${r.metaTk}</td>
+      <td style="text-align:right">${Math.round(r.metaProsp)}</td>
+      <td style="text-align:right">${r.leadsReales}</td>
+      <td>${prog(r.avanceProsp,'#185FA5')} ${tnd}</td>
+    </tr>`;
+  }).join('');
+
+  // Fila de totales
+  const totalMetaTkProsp = rows.reduce((s,r)=>s+r.metaTk,0);
+  const totalMetaProsp = rows.reduce((s,r)=>s+r.metaProsp,0);
+  const totalLeadsProsp = rows.reduce((s,r)=>s+r.leadsReales,0);
+  const totalAvanceProsp = totalMetaProsp>0 ? totalLeadsProsp/totalMetaProsp : 0;
+  const totalGapProsp = totalAvanceProsp - ritmoEsperado;
+  let tndTotalProsp;
+  if(totalGapProsp>0.02) tndTotalProsp = `<span class="tnd adelante">▲ ${fmtPctSigned(totalGapProsp)}</span>`;
+  else if(totalGapProsp<-0.02) tndTotalProsp = `<span class="tnd atras">▼ ${fmtPctSigned(totalGapProsp)}</span>`;
+  else tndTotalProsp = `<span class="tnd ritmo">— ${fmtPctSigned(totalGapProsp)}</span>`;
+  htmlProsp += `<tr class="totals-row">
+    <td>Total</td>
+    <td style="text-align:right">${totalMetaTkProsp}</td>
+    <td style="text-align:right">${Math.round(totalMetaProsp)}</td>
+    <td style="text-align:right">${totalLeadsProsp}</td>
+    <td>${tndTotalProsp}</td>
+  </tr>`;
+  document.getElementById('tBodyProsp').innerHTML = htmlProsp;
+
+  if(chartProsp) chartProsp.destroy();
+  const labels = rows.map(r=>r.tienda);
+  const leadsVals = rows.map(r=>r.leadsReales);
+  const faltanteVals = rows.map(r=>Math.max(Math.round(r.metaProsp-r.leadsReales),0));
+  chartProsp = new Chart(document.getElementById('chartProsp'),{type:'bar',data:{labels,datasets:[
+    {label:'Leads reales',data:leadsVals,backgroundColor:'#185FA5',stack:'s'},
+    {label:'Faltante a meta',data:faltanteVals,backgroundColor:'#D3D1C7',stack:'s'},
+  ]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{stacked:true},y:{stacked:true}}}});
+}
+
+function renderL(){ buildFilterRowL(); buildKPIL(); buildTableL(); buildChartsL(); }
+
+/* ============ TAB: VENTA ============ */
+let filterV = 'todas';
+let expandedV = {};
+function buildFilterRowV(){
+  const tiendas = getMetasDelMes().map(m=>m.tienda);
+  let html = '<span class="filter-label">Tienda:</span>';
+  html += `<button class="${filterV==='todas'?'active':''}" onclick="setFilterV('todas')">Todas</button>`;
+  tiendas.forEach(t=>{ html += `<button class="${filterV===t?'active':''}" onclick="setFilterV('${t}')">${t}</button>`; });
+  document.getElementById('filterRowV').innerHTML = html;
+}
+function setFilterV(t){ filterV=t; renderV(); }
+function getMetasDelMes(){
+  return DATA.metas.filter(m=>m.mes===SEL_MES);
+}
+function getVentaAgg(){
+  const metasMes = getMetasDelMes();
+  const metas = filterV==='todas' ? metasMes : metasMes.filter(m=>m.tienda===filterV);
+  const ventaFiltrada = filtraPorFecha(DATA.venta, 'fecha');
+  const ritmoEsperado = SEL_DIA / DIAS_EN_MES;
+  return metas.map(m=>{
+    const rows = ventaFiltrada.filter(v=>v.tienda===m.tienda);
+    const importe = rows.reduce((s,v)=>s+v.importe,0);
+    const tickets = rows.reduce((s,v)=>s+v.tickets,0);
+    const lp = rows.filter(v=>v.tipo==='LP').reduce((s,v)=>s+v.importe,0);
+    const cp = rows.filter(v=>v.tipo==='CP').reduce((s,v)=>s+v.importe,0);
+    const cont = rows.filter(v=>v.tipo==='CONT').reduce((s,v)=>s+v.importe,0);
+    const vendedores = [...new Set(rows.map(r=>r.vendedor))].map(vend=>{
+      const vrows = rows.filter(r=>r.vendedor===vend);
+      const importeV = vrows.reduce((s,r)=>s+r.importe,0);
+      const ticketsV = vrows.reduce((s,r)=>s+r.tickets,0);
+      const pct = getParticipacion(m.tienda, vend);
+      const metaV = pct!=null ? m.meta_venta_importe*pct : null;
+      const metaTkV = pct!=null ? m.meta_venta_tickets*pct : null;
+      const avanceV = metaV>0 ? importeV/metaV : null;
+      const gapV = avanceV!=null ? avanceV-ritmoEsperado : null;
+      const brechaV = metaV!=null ? importeV-(metaV*ritmoEsperado) : null;
+      return { nombre: vend, importe: importeV, tickets: ticketsV, pct, metaV, metaTkV, avanceV, gapV, brechaV };
+    }).sort((a,b)=>b.importe-a.importe);
+    const avance = m.meta_venta_importe>0?importe/m.meta_venta_importe:0;
+    const metaEsperada = m.meta_venta_importe * ritmoEsperado;
+    const brechaImporte = importe - metaEsperada;
+    return { tienda:m.tienda, meta:m.meta_venta_importe, meta_tk:m.meta_venta_tickets, importe, tickets, lp, cp, cont, vendedores,
+      avance, gap: avance-ritmoEsperado, brechaImporte };
+  }).sort((a,b)=>b.avance-a.avance);
+}
+function buildKPIV(){
+  const agg = getVentaAgg();
+  const totalMeta = agg.reduce((s,a)=>s+a.meta,0);
+  const totalVenta = agg.reduce((s,a)=>s+a.importe,0);
+  const totalTk = agg.reduce((s,a)=>s+a.tickets,0);
+  const totalMetaTk = agg.reduce((s,a)=>s+a.meta_tk,0);
+  const avanceGeneral = totalMeta>0?totalVenta/totalMeta:0;
+  const ritmoEsperado = SEL_DIA / DIAS_EN_MES;
+  const metaEsperadaImporte = totalMeta * ritmoEsperado;
+  const brechaImporte = totalVenta - metaEsperadaImporte;
+  const lider = agg[0];
+  const kpis=[
+    {l:'Venta total',v:fmt$(totalVenta),s:`al día ${SEL_DIA} · Meta: ${fmt$(totalMeta)}`,cls:avanceGeneral>=ritmoEsperado?'ok':avanceGeneral>=ritmoEsperado*0.6?'warn':'danger'},
+    {l:'% avance vs. % óptimo',v:fmtPct(avanceGeneral),s:`óptimo al día ${SEL_DIA}: ${fmtPct(ritmoEsperado)}`,cls:avanceGeneral>=ritmoEsperado?'ok':avanceGeneral>=ritmoEsperado*0.6?'warn':'danger'},
+    {l:'Brecha vs. ritmo esperado',v:fmt$(Math.abs(brechaImporte)),s:brechaImporte>=0?'por encima del ritmo':'por debajo del ritmo',cls:brechaImporte>=0?'ok':'danger'},
+    {l:'Tickets totales',v:fmtNum(totalTk),s:`Meta: ${fmtNum(totalMetaTk)}`,cls:''},
+    {l:'Mejor tienda',v:lider?lider.tienda:'—',s:lider?fmtPct(lider.avance)+' avance':'',cls:'ok'},
+  ];
+  document.getElementById('kpiGridV').innerHTML=kpis.map(k=>`<div class="kpi ${k.cls}"><div class="kpi-label">${k.l}</div><div class="kpi-val">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('');
+}
+function buildTableV(){
+  const agg = getVentaAgg();
+  let html='';
+  agg.forEach((a,i)=>{
+    const isOpen = expandedV[a.tienda];
+    let tnd;
+    if(a.gap>0.03) tnd = `<span class="tnd adelante">▲ ${fmtPctSigned(a.gap)}</span>`;
+    else if(a.gap<-0.03) tnd = `<span class="tnd atras">▼ ${fmtPctSigned(a.gap)}</span>`;
+    else tnd = `<span class="tnd ritmo">— ${fmtPctSigned(a.gap)}</span>`;
+    html += `<tr class="expandable" onclick="toggleExpandV('${a.tienda}')"><td><span class="rank-num ${i<3?'top':''}">${i+1}</span></td><td style="font-weight:600"><span class="chevron ${isOpen?'open':''}">›</span>${a.tienda}</td><td style="text-align:right">${fmt$(a.meta)}</td><td style="text-align:right">${fmt$(a.importe)}</td><td>${prog(a.avance,'#0F6E56')} <span style="font-size:15px;color:var(--text-secondary)">${fmtPct(a.avance)}</span></td><td>${tnd}</td><td style="text-align:right;color:${a.brechaImporte>=0?'#3B6D11':'#A32D2D'}">${a.brechaImporte>=0?'+':''}${fmt$(a.brechaImporte)}</td><td style="text-align:right">${a.meta_tk||'—'}</td><td style="text-align:right">${a.tickets}</td><td style="text-align:center">${chip(a.avance,SEL_DIA/DIAS_EN_MES)}</td></tr>`;
+    if(isOpen){
+      a.vendedores.forEach(v=>{
+        const metaTxt = v.metaV!=null ? fmt$(v.metaV) : '—';
+        const metaTkTxt = v.metaTkV!=null ? Math.round(v.metaTkV) : '—';
+        const avanceTxt = v.avanceV!=null ? fmtPct(v.avanceV) : '—';
+        const tndV = tendBadge(v.gapV, 0.03);
+        const brechaTxt = v.brechaV!=null ? `<span style="color:${v.brechaV>=0?'#3B6D11':'#A32D2D'}">${v.brechaV>=0?'+':''}${fmt$(v.brechaV)}</span>` : '—';
+        const estadoV = v.avanceV!=null ? chip(v.avanceV, SEL_DIA/DIAS_EN_MES) : '';
+        html += `<tr class="sub-row"><td></td><td style="padding-left:30px">${acortarNombre(v.nombre)}</td><td style="text-align:right">${metaTxt}</td><td style="text-align:right">${fmt$(v.importe)}</td><td>${avanceTxt}</td><td>${tndV}</td><td style="text-align:right">${brechaTxt}</td><td style="text-align:right">${metaTkTxt}</td><td style="text-align:right">${v.tickets}</td><td style="text-align:center">${estadoV}</td></tr>`;
+      });
+    }
+  });
+
+  // Fila de totales
+  const ritmoEsperadoV = SEL_DIA / DIAS_EN_MES;
+  const totalMetaV = agg.reduce((s,a)=>s+a.meta,0);
+  const totalImporteV = agg.reduce((s,a)=>s+a.importe,0);
+  const totalAvanceV = totalMetaV>0 ? totalImporteV/totalMetaV : 0;
+  const totalGapV = totalAvanceV - ritmoEsperadoV;
+  let tndTotal;
+  if(totalGapV>0.03) tndTotal = `<span class="tnd adelante">▲ ${fmtPctSigned(totalGapV)}</span>`;
+  else if(totalGapV<-0.03) tndTotal = `<span class="tnd atras">▼ ${fmtPctSigned(totalGapV)}</span>`;
+  else tndTotal = `<span class="tnd ritmo">— ${fmtPctSigned(totalGapV)}</span>`;
+  const totalBrechaV = agg.reduce((s,a)=>s+a.brechaImporte,0);
+  const totalMetaTkV = agg.reduce((s,a)=>s+a.meta_tk,0);
+  const totalTicketsV = agg.reduce((s,a)=>s+a.tickets,0);
+  html += `<tr class="totals-row">
+    <td></td><td>Total</td>
+    <td style="text-align:right">${fmt$(totalMetaV)}</td>
+    <td style="text-align:right">${fmt$(totalImporteV)}</td>
+    <td>${fmtPct(totalAvanceV)}</td>
+    <td>${tndTotal}</td>
+    <td style="text-align:right;color:${totalBrechaV>=0?'#3B6D11':'#A32D2D'}">${totalBrechaV>=0?'+':''}${fmt$(totalBrechaV)}</td>
+    <td style="text-align:right">${totalMetaTkV}</td>
+    <td style="text-align:right">${totalTicketsV}</td>
+    <td></td></tr>`;
+
+  document.getElementById('tBodyV').innerHTML = html;
+}
+function toggleExpandV(t){ expandedV[t]=!expandedV[t]; buildTableV(); }
+let chartVAvance, chartVMix, chartVDaily;
+function buildChartsV(){
+  const agg = getVentaAgg();
+  const ritmoEsperadoChart = SEL_DIA / DIAS_EN_MES;
+  const labels = agg.map(a=>a.tienda);
+  const avanceVals = agg.map(a=>Math.round(a.avance*1000)/10);
+  const gapVals = agg.map(a=>Math.round(Math.max((ritmoEsperadoChart-a.avance),0)*1000)/10);
+  if(chartVAvance) chartVAvance.destroy();
+  chartVAvance = new Chart(document.getElementById('chartVAvance'),{type:'bar',data:{labels,datasets:[{label:'Avance',data:avanceVals,backgroundColor:'#0F6E56',stack:'s'},{label:'Brecha',data:gapVals,backgroundColor:'#D3D1C7',stack:'s'}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{stacked:true,max:100,ticks:{callback:v=>v+'%'}},y:{stacked:true}}}});
+  document.getElementById('hChartVAvance').textContent = `% avance vs. óptimo por tienda (${fmtPct(ritmoEsperadoChart)} al día ${SEL_DIA})`;
+
+  const lp = agg.map(a=>Math.round(a.lp/1000));
+  const cp = agg.map(a=>Math.round(a.cp/1000));
+  const cont = agg.map(a=>Math.round(a.cont/1000));
+  if(chartVMix) chartVMix.destroy();
+  const totalesMix = agg.map((a,i)=>lp[i]+cp[i]+cont[i]);
+  chartVMix = new Chart(document.getElementById('chartVMix'),{type:'bar',data:{labels,datasets:[
+    {label:'LP',data:lp,backgroundColor:'#534AB7',stack:'s'},
+    {label:'CP',data:cp,backgroundColor:'#378ADD',stack:'s'},
+    {label:'Contado',data:cont,backgroundColor:'#1D9E75',stack:'s'},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{
+    legend:{display:false},
+    datalabels:{
+      display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+      color:'#fff', font:{weight:'600',size:11},
+      formatter: (value, ctx) => {
+        const total = totalesMix[ctx.dataIndex];
+        if(!total) return '';
+        const pct = Math.round((value/total)*100);
+        return pct>=8 ? pct+'%' : '';
+      }
+    }
+  },scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>v+'k'}}}}});
+
+  // Venta diaria del mes seleccionado, hasta el dia de corte
+  const ventaFiltrada = filtraPorFecha(DATA.venta, 'fecha').filter(v=> filterV==='todas' || v.tienda===filterV);
+  const [selY, selM] = SEL_MES.split('-').map(Number);
+  const dias = [];
+  for(let d=1; d<=SEL_DIA; d++){ dias.push(d); }
+  const dailyTotals = dias.map(d=> ventaFiltrada.filter(v=>v.fecha.day===d).reduce((s,v)=>s+v.importe,0));
+  if(chartVDaily) chartVDaily.destroy();
+  const nombresMesCorto = {1:'Ene',2:'Feb',3:'Mar',4:'Abr',5:'May',6:'Jun',7:'Jul',8:'Ago',9:'Sep',10:'Oct',11:'Nov',12:'Dic'};
+  chartVDaily = new Chart(document.getElementById('chartVDaily'),{type:'bar',data:{labels:dias.map(d=>nombresMesCorto[selM]+' '+d),datasets:[{label:'Venta',data:dailyTotals.map(v=>Math.round(v)),backgroundColor:'#185FA5'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'$'+(v/1000)+'k'}},x:{ticks:{maxRotation:0,autoSkip:true}}}}});
+  document.getElementById('hChartVDaily').textContent = `Venta diaria · del 1 al ${SEL_DIA} de ${nombresMesCorto[selM]}`;
+}
+function renderV(){ buildFilterRowV(); buildKPIV(); buildTableV(); buildChartsV(); }
+
+/* ============ TAB: CREDITO ============ */
+let filterCat = 'todas';
+function setFilterCat(c,el){ filterCat=c; document.querySelectorAll('#filterRowC button').forEach(b=>b.classList.remove('active')); if(el) el.classList.add('active'); renderC(); }
+function getCreditoAgg(){
+  const metasMes = getMetasDelMes();
+  const creditoFiltrado = filtraPorFecha(DATA.credito, 'fecha');
+  const ritmoEsperado = SEL_DIA / DIAS_EN_MES;
+  return metasMes.map(m=>{
+    const rows = creditoFiltrado.filter(c=>c.tienda===m.tienda && (filterCat==='todas' || c.categoria===filterCat));
+    const creditos = rows.reduce((s,c)=>s+c.creditos,0);
+    const importe = rows.reduce((s,c)=>s+c.importe,0);
+    let metaCred, metaImp;
+    if(filterCat==='Muebleria'){ metaCred=m.meta_credito_mueb_creditos; metaImp=m.meta_credito_mueb_importe; }
+    else if(filterCat==='Motocicletas'){ metaCred=m.meta_credito_moto_creditos; metaImp=m.meta_credito_moto_importe; }
+    else { metaCred=m.meta_credito_mueb_creditos+m.meta_credito_moto_creditos; metaImp=m.meta_credito_mueb_importe+m.meta_credito_moto_importe; }
+    const avance = metaCred>0?creditos/metaCred:0;
+    const avanceImp = metaImp>0?importe/metaImp:0;
+    const idx = (avance+avanceImp)/2;
+    const tickProm = creditos>0?importe/creditos:0;
+    const tickMeta = metaCred>0?metaImp/metaCred:0;
+
+    // Desglose por vendedor, usando % de participación real de la hoja PARTICIPACION
+    const vendedores = [...new Set(rows.map(r=>r.vendedor).filter(Boolean))].map(ven=>{
+      const rv = rows.filter(r=>r.vendedor===ven);
+      const credV = rv.reduce((s,r)=>s+r.creditos,0);
+      const impV = rv.reduce((s,r)=>s+r.importe,0);
+      const pct = getParticipacion(m.tienda, ven);
+      const metaCredV = pct!=null ? metaCred*pct : null;
+      const metaImpV = pct!=null ? metaImp*pct : null;
+      const avanceV = metaCredV>0 ? credV/metaCredV : null;
+      const avanceImpV = metaImpV>0 ? impV/metaImpV : null;
+      const idxV = (avanceV!=null && avanceImpV!=null) ? (avanceV+avanceImpV)/2 : null;
+      const gapV = idxV!=null ? idxV-ritmoEsperado : null;
+      return { nombre: ven, creditos: credV, importe: impV, pct, metaCredV, metaImpV, avanceV, avanceImpV, idxV, gapV };
+    }).sort((a,b)=>b.creditos-a.creditos);
+
+    return { tienda:m.tienda, metaCred, metaImp, creditos, importe, avance, avanceImp, idx, gap: idx-ritmoEsperado, tickProm, tickMeta, vendedores };
+  }).sort((a,b)=>b.idx-a.idx);
+}
+function buildKPIC(){
+  const agg = getCreditoAgg();
+  const totalMetaCred = agg.reduce((s,a)=>s+a.metaCred,0);
+  const totalCred = agg.reduce((s,a)=>s+a.creditos,0);
+  const totalImp = agg.reduce((s,a)=>s+a.importe,0);
+  const totalMetaImp = agg.reduce((s,a)=>s+a.metaImp,0);
+  const avance = totalMetaCred>0?totalCred/totalMetaCred:0;
+  const avanceImp = totalMetaImp>0?totalImp/totalMetaImp:0;
+  const lider = agg[0];
+
+  // Proyeccion de cierre: ritmo actual extrapolado a todo el mes
+  const proyCred = SEL_DIA>0 ? Math.round(totalCred / SEL_DIA * DIAS_EN_MES) : 0;
+  const proyImp = SEL_DIA>0 ? totalImp / SEL_DIA * DIAS_EN_MES : 0;
+  const proyPct = totalMetaCred>0 ? proyCred/totalMetaCred : 0;
+
+  const kpis=[
+    {l:'Créditos otorgados',v:`${totalCred} / ${totalMetaCred}`,s:fmtPct(avance),cls:avance>=0.5?'ok':avance>=0.25?'warn':'danger'},
+    {l:'Importe colocado',v:fmt$(totalImp),s:fmtPct(avanceImp)+` de meta: ${fmt$(totalMetaImp)}`,cls:avanceImp>=0.5?'ok':avanceImp>=0.25?'warn':'danger'},
+    {l:'Proy. cierre (créditos)',v:`${fmtNum(proyCred)} / ${totalMetaCred}`,s:fmtPct(proyPct)+' proyectado',cls:proyCred>=totalMetaCred?'ok':'warn'},
+    {l:'Proy. cierre (importe)',v:fmt$(proyImp),s:fmtPct(totalMetaImp>0?proyImp/totalMetaImp:0)+` de meta: ${fmt$(totalMetaImp)}`,cls:proyImp>=totalMetaImp?'ok':'warn'},
+    {l:'Líder del periodo',v:lider?lider.tienda:'—',s:lider?fmtPct(lider.idx)+' índice':'',cls:'ok'},
+  ];
+  document.getElementById('kpiGridC').innerHTML=kpis.map(k=>`<div class="kpi ${k.cls}"><div class="kpi-label">${k.l}</div><div class="kpi-val">${k.v}</div><div class="kpi-sub">${k.s}</div></div>`).join('');
+}
+let expandedC = {};
+function toggleExpandC(t){ expandedC[t]=!expandedC[t]; buildTableC(); }
+function buildTableC(){
+  const agg = getCreditoAgg();
+  let html = '';
+  agg.forEach((a,i)=>{
+    let tnd;
+    if(a.gap>0.02) tnd = `<span class="tnd adelante">▲ ${fmtPctSigned(a.gap)}</span>`;
+    else if(a.gap<-0.02) tnd = `<span class="tnd atras">▼ ${fmtPctSigned(a.gap)}</span>`;
+    else tnd = `<span class="tnd ritmo">— ${fmtPctSigned(a.gap)}</span>`;
+    const isOpen = expandedC[a.tienda];
+    html += `<tr class="expandable" onclick="toggleExpandC('${a.tienda}')"><td><span class="rank-num ${i<3?'top':''}">${i+1}</span></td>
+    <td style="font-weight:600"><span class="chevron ${isOpen?'open':''}">›</span>${a.tienda}</td>
+    <td style="text-align:right">${a.metaCred}</td>
+    <td style="text-align:right">${a.creditos}</td>
+    <td>${prog(a.avance,'#185FA5')} <span style="font-size:15px;color:var(--text-secondary)">${fmtPct(a.avance)}</span></td>
+    <td style="text-align:right">${fmtPct(a.avanceImp)}</td>
+    <td>${tnd}</td>
+    <td style="text-align:center">${chip(a.idx,0.5)}</td></tr>`;
+    if(isOpen){
+      if(a.vendedores.length===0){
+        html += `<tr class="sub-row"><td></td><td style="padding-left:30px" colspan="7">Sin vendedor capturado este periodo</td></tr>`;
+      } else {
+        a.vendedores.forEach(v=>{
+          const metaTxt = v.metaCredV!=null ? Math.round(v.metaCredV) : '—';
+          const tndV = tendBadge(v.gapV, 0.02);
+          const estadoV = v.idxV!=null ? chip(v.idxV, 0.5) : '';
+          html += `<tr class="sub-row"><td></td><td style="padding-left:30px">${acortarNombre(v.nombre)}</td><td style="text-align:right">${metaTxt}</td><td style="text-align:right">${v.creditos}</td><td>${v.avanceV!=null?fmtPct(v.avanceV):'—'}</td><td style="text-align:right">${v.avanceImpV!=null?fmtPct(v.avanceImpV):'—'}</td><td>${tndV}</td><td style="text-align:center">${estadoV}</td></tr>`;
+        });
+      }
+    }
+  });
+
+  // Fila de totales
+  const ritmoEsperadoC = SEL_DIA / DIAS_EN_MES;
+  const totalMetaCredC = agg.reduce((s,a)=>s+a.metaCred,0);
+  const totalCreditosC = agg.reduce((s,a)=>s+a.creditos,0);
+  const totalAvanceC = totalMetaCredC>0 ? totalCreditosC/totalMetaCredC : 0;
+  const totalMetaImpC = agg.reduce((s,a)=>s+a.metaImp,0);
+  const totalImporteC = agg.reduce((s,a)=>s+a.importe,0);
+  const totalAvanceImpC = totalMetaImpC>0 ? totalImporteC/totalMetaImpC : 0;
+  const totalIdxC = (totalAvanceC+totalAvanceImpC)/2;
+  const totalGapC = totalIdxC - ritmoEsperadoC;
+  let tndTotalC;
+  if(totalGapC>0.02) tndTotalC = `<span class="tnd adelante">▲ ${fmtPctSigned(totalGapC)}</span>`;
+  else if(totalGapC<-0.02) tndTotalC = `<span class="tnd atras">▼ ${fmtPctSigned(totalGapC)}</span>`;
+  else tndTotalC = `<span class="tnd ritmo">— ${fmtPctSigned(totalGapC)}</span>`;
+  html += `<tr class="totals-row">
+    <td></td><td>Total</td>
+    <td style="text-align:right">${totalMetaCredC}</td>
+    <td style="text-align:right">${totalCreditosC}</td>
+    <td>${fmtPct(totalAvanceC)}</td>
+    <td style="text-align:right">${fmtPct(totalAvanceImpC)}</td>
+    <td>${tndTotalC}</td>
+    <td></td></tr>`;
+
+  document.getElementById('tBodyC').innerHTML = html;
+}
+let chartCAvance, chartCComp, chartCTicket;
+function buildChartsC(){
+  const agg = getCreditoAgg();
+  const ritmoEsperado = SEL_DIA / DIAS_EN_MES;
+  const labels = agg.map(a=>a.tienda);
+  const avanceVals = agg.map(a=>Math.round(a.idx*1000)/10);
+  const gapVals = agg.map(a=>Math.round(Math.max((ritmoEsperado-a.idx),0)*1000)/10);
+  if(chartCAvance) chartCAvance.destroy();
+  chartCAvance = new Chart(document.getElementById('chartCAvance'),{type:'bar',data:{labels,datasets:[{label:'Avance',data:avanceVals,backgroundColor:'#0F6E56',stack:'s'},{label:'Brecha',data:gapVals,backgroundColor:'#D3D1C7',stack:'s'}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{stacked:true,max:100,ticks:{callback:v=>v+'%'}},y:{stacked:true}}}});
+
+  if(chartCComp) chartCComp.destroy();
+  chartCComp = new Chart(document.getElementById('chartCComp'),{type:'bar',data:{labels,datasets:[
+    {label:'% créditos',data:agg.map(a=>Math.round(a.avance*1000)/10),backgroundColor:'#185FA5'},
+    {label:'% importe',data:agg.map(a=>Math.round(a.avanceImp*1000)/10),backgroundColor:'#0F6E56'},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'%'}}}}});
+
+  if(chartCTicket) chartCTicket.destroy();
+  chartCTicket = new Chart(document.getElementById('chartCTicket'),{type:'bar',data:{labels,datasets:[
+    {label:'Ticket real',data:agg.map(a=>Math.round(a.tickProm)),backgroundColor:'#854F0B'},
+    {label:'Ticket meta',data:agg.map(a=>Math.round(a.tickMeta)),backgroundColor:'#D3D1C7'},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'$'+v.toLocaleString('es-MX')}}}}});
+}
+function renderC(){
+  buildKPIC(); buildTableC(); buildChartsC();
+  const [selY,selM] = SEL_MES.split('-').map(Number);
+  const nombresMesCorto = {1:'Ene',2:'Feb',3:'Mar',4:'Abr',5:'May',6:'Jun',7:'Jul',8:'Ago',9:'Sep',10:'Oct',11:'Nov',12:'Dic'};
+  document.getElementById('sortHintC').textContent = `Ordenado por índice combinado · ritmo esperado al día ${SEL_DIA} de ${nombresMesCorto[selM]}: ${fmtPct(SEL_DIA/DIAS_EN_MES)}`;
+}
+
+/* ============ TABS ============ */
+function setTab(tab,el){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+}
+
+loadAll();
+</script>
+</body>
+</html>
